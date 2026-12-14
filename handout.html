@@ -9,14 +9,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* 학생 배부용 안내문 — A4 가로 한 장에 A5 두 장. 인쇄 후 가운데 점선을 따라 자릅니다.
+/* 조별 배부용 안내문 — A4 가로 한 장에 A5 두 장. 인쇄 후 가운데 점선을 따라 자릅니다.
    인쇄 설정: A4 · 가로 · 여백 없음 · 배율 100% */
 @page{size:A4 landscape;margin:0}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{margin:0;background:#e9e6e1;color:#17151c;font:11pt/1.5 "Noto Sans KR",system-ui,sans-serif}
 .sheet{width:297mm;height:210mm;margin:0 auto;background:#fff;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden}
-.sheet::after{content:"✂";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #b9b4bf;font-size:9pt;color:#b9b4bf;padding:3mm 0 0 1mm}
+.sheet::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #b9b4bf}
 .a5{padding:13mm 14mm 11mm;display:flex;flex-direction:column}
 .bar{display:flex;justify-content:space-between;align-items:center;padding-bottom:3.5mm;border-bottom:.6mm solid #17151c;font:700 8pt/1 "Space Grotesk",sans-serif;letter-spacing:.1em;text-transform:uppercase}
 .chips{display:flex;gap:1mm}.chips i{width:3mm;height:3mm;border-radius:50%}
@@ -37,7 +37,6 @@ ol b{flex:none;width:6.5mm;height:6.5mm;border-radius:50%;background:#17151c;col
 .note{margin:4.5mm 0 0;font-size:9.5pt;color:#55515c}
 .note b{color:#17151c}
 .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font:500 7pt/1 "Space Grotesk","Noto Sans KR",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6b6772}
-.name{font:500 10pt/1 "Noto Sans KR",sans-serif;letter-spacing:0;color:#17151c;border-bottom:.3mm solid #17151c;padding:0 22mm 2mm 0;text-transform:none}
 @media screen{body{padding:20px}.sheet{box-shadow:0 10px 30px rgba(0,0,0,.15)}}
 </style>
 </head>
@@ -62,7 +61,7 @@ ol b{flex:none;width:6.5mm;height:6.5mm;border-radius:50%;background:#17151c;col
     <div class="p"><div class="pl"><b>2</b>교시</div><ul><li><i>03</i>컬러센트 퍼퓸 워크시트</li></ul></div>
   </div>
   <p class="note">활동을 시작할 때 이름을 먼저 적고, 끝나면 <b>저장</b>을 꼭 눌러 주세요.</p>
-  <div class="foot"><span class="name">학년 &nbsp;&nbsp;&nbsp;&nbsp; 반 &nbsp;&nbsp;&nbsp;&nbsp; 이름</span><span>© 2026 Chaea Healing Center</span></div>
+  <div class="foot"><span>© 2026 Chaea Healing Center</span></div>
 </section>
 <section class="a5">
   <div class="bar"><span>Chaea Healing Center</span><span class="chips"><i style="background:#ff6f4e"></i><i style="background:#f3b83c"></i><i style="background:#3fae8c"></i><i style="background:#4a90d9"></i><i style="background:#6a54d1"></i></span></div>
@@ -82,7 +81,7 @@ ol b{flex:none;width:6.5mm;height:6.5mm;border-radius:50%;background:#17151c;col
     <div class="p"><div class="pl"><b>2</b>교시</div><ul><li><i>03</i>컬러센트 퍼퓸 워크시트</li></ul></div>
   </div>
   <p class="note">활동을 시작할 때 이름을 먼저 적고, 끝나면 <b>저장</b>을 꼭 눌러 주세요.</p>
-  <div class="foot"><span class="name">학년 &nbsp;&nbsp;&nbsp;&nbsp; 반 &nbsp;&nbsp;&nbsp;&nbsp; 이름</span><span>© 2026 Chaea Healing Center</span></div>
+  <div class="foot"><span>© 2026 Chaea Healing Center</span></div>
 </section>
 </div>
 </body>
