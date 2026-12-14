@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>컬러링 코드 · 강사 관리자</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans KR', 'DM Sans', sans-serif; background: linear-gradient(135deg, #fdf6f0 0%, #f6f3f8 50%, #f0f0fa 100%); background-attachment: fixed; color: #1f1f2e; }
+    .card { background: #fff; box-shadow: 0 2px 10px rgba(49,45,126,0.05); }
+    .btn { background: #322d7e; color: #fff; }
+    .btn:hover { background: #26225f; }
+    .btn-ghost { background: #fff; border: 1px solid #d1d5db; color: #374151; }
+    .btn-ghost:hover { background: #f3f4f6; }
+    .field { border: 1px solid #d1d5db; border-radius: 0.5rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; background: #fff; }
+    .field:focus { outline: none; box-shadow: 0 0 0 2px #818cf8; }
+    .chip { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 500; line-height: 1.6; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); }
+    .bar-fill { height: 100%; border-radius: 0 4px 4px 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); min-width: 2px; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 20px; border-radius: 8px; color: #fff; font-size: 14px; z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none; text-align: center; }
+    .toast.show { opacity: 1; }
+    details > summary { cursor: pointer; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; padding: 0 !important; }
+      .card { box-shadow: none; border: 1px solid #e5e7eb; }
+      .person { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+  <div id="toast" class="toast"></div>
+
+  <main class="max-w-5xl mx-auto space-y-6">
+    <header class="text-center space-y-1">
+      <h1 class="text-2xl font-bold" style="color:#1e1b4b">컬러링 코드 · 강사 관리자</h1>
+      <p class="text-sm text-gray-500">참여자가 저장한 단어와 색을 모아 봅니다</p>
+    </header>
+
+    <!-- 로그인 -->
+    <section id="login" class="card rounded-2xl p-6 space-y-4 max-w-md mx-auto no-print">
+      <div id="hub-row" class="space-y-1">
+        <label for="hub-url" class="text-sm font-medium">Apps Script 웹 앱 URL</label>
+        <input id="hub-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="field w-full">
+      </div>
+      <div class="space-y-1">
+        <label for="admin-key" class="text-sm font-medium">관리자 비밀번호</label>
+        <input id="admin-key" type="password" autocomplete="current-password" class="field w-full">
+      </div>
+      <label class="flex items-center gap-2 text-sm text-gray-600">
+        <input id="remember" type="checkbox"> 이 기기에서 기억하기
+      </label>
+      <p id="login-error" class="text-sm text-red-600 hidden"></p>
+      <button id="login-btn" type="button" class="btn w-full rounded-lg py-3 text-sm font-bold">불러오기</button>
+      <button id="demo-btn" type="button" class="btn-ghost w-full rounded-lg py-2 text-sm">샘플 데이터로 미리 보기</button>
+      <details class="text-sm text-gray-600">
+        <summary class="font-medium text-gray-700">처음 설정하는 방법</summary>
+        <ol class="list-decimal pl-5 mt-2 space-y-1">
+          <li>구글 스프레드시트를 새로 만들고 [확장 프로그램] → [Apps Script] 를 엽니다.</li>
+          <li><a class="text-indigo-600 underline" href="https://github.com/chaeavivi/colortherapy/blob/main/coloring_code/apps-script.gs" target="_blank" rel="noopener">apps-script.gs</a> 내용을 통째로 붙여 넣습니다.</li>
+          <li>맨 위 <code>ADMIN_KEY</code> 를 원하는 비밀번호로 바꾸고 저장합니다.</li>
+          <li>[배포] → [새 배포] → 웹 앱 (실행: 나 / 액세스: 모든 사용자) → 배포 후 URL 을 복사합니다.</li>
+          <li>그 URL 을 참여자 페이지(index.html)와 이 페이지의 <code>HUB_URL</code> 에 넣습니다.</li>
+        </ol>
+      </details>
+    </section>
+
+    <!-- 대시보드 -->
+    <div id="dash" class="space-y-6 hidden">
+      <div id="demo-banner" class="hidden rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm px-4 py-2 no-print">
+        샘플 데이터입니다. 실제 응답이 아닙니다.
+      </div>
+
+      <!-- 필터 줄 -->
+      <section class="card rounded-2xl p-4 space-y-3 no-print">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="f-class" class="field" aria-label="반 코드"></select>
+          <input id="f-name" type="search" placeholder="이름 검색" class="field w-36">
+          <select id="f-sort" class="field" aria-label="정렬">
+            <option value="recent">최근 저장순</option>
+            <option value="name">이름순</option>
+          </select>
+          <div class="flex items-center gap-2 ml-auto">
+            <label class="flex items-center gap-1 text-sm text-gray-600"><input id="auto" type="checkbox"> 자동 새로고침</label>
+            <button id="refresh-btn" type="button" class="btn rounded-lg px-3 py-2 text-sm font-medium">🔄 새로고침</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <span id="updated" class="text-gray-400 mr-auto"></span>
+          <button id="csv-btn" type="button" class="btn-ghost rounded-lg px-3 py-1.5">CSV 내려받기</button>
+          <button id="print-btn" type="button" class="btn-ghost rounded-lg px-3 py-1.5">인쇄</button>
+          <button id="logout-btn" type="button" class="btn-ghost rounded-lg px-3 py-1.5">로그아웃</button>
+        </div>
+      </section>
+
+      <!-- 참여 링크 -->
+      <section class="card rounded-2xl p-4 no-print">
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <span class="font-medium">참여 링크</span>
+          <input id="link-class" type="text" maxlength="40" placeholder="반 코드 (예: 261204)" class="field w-44">
+          <code id="link-out" class="flex-1 min-w-[200px] break-all text-xs bg-gray-50 border border-gray-200 rounded-lg px-3 py-2"></code>
+          <button id="copy-btn" type="button" class="btn-ghost rounded-lg px-3 py-1.5">복사</button>
+        </div>
+      </section>
+
+      <!-- 숫자 요약 -->
+      <section id="stats" class="grid grid-cols-2 md:grid-cols-4 gap-3"></section>
+
+      <!-- 색 분포 -->
+      <section>
+        <h2 class="text-lg font-bold mb-2" style="color:#322d7e">색 분포</h2>
+        <div id="dist" class="grid gap-3 md:grid-cols-3"></div>
+      </section>
+
+      <!-- 참여자 -->
+      <section>
+        <h2 class="text-lg font-bold mb-2" style="color:#322d7e">참여자별 기록 <span id="people-count" class="text-sm font-normal text-gray-500"></span></h2>
+        <div id="people" class="grid gap-3 md:grid-cols-2"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="text-center text-xs text-gray-400 mt-12 pt-6 border-t border-gray-200">
+    © 2026 CHAEA HEALING CENTER®. All rights reserved.
+  </footer>
+
+  <script>
+    /* =========================================================
+       설정 — 여기만 고치면 됩니다
+       ========================================================= */
+    const CONFIG = {
+      // index.html 과 같은 Apps Script 웹 앱 URL. 비워 두면 화면에서 직접 입력합니다.
+      HUB_URL: '',
+      // 섹션 이름과 문장 (index.html 문구와 맞춰 주세요)
+      SECTIONS: {
+        '1': { label: '첫 번째 · 나의 현재 성격 단어', start: '나는', end: '사람이다.' },
+        '2': { label: '두 번째 활동', start: '', end: '' },
+        '3': { label: '세 번째 활동', start: '', end: '' }
+      },
+      AUTO_REFRESH_SEC: 15
+    };
+
+    const COLORS = ['#fd0100','#ff9900','#ffde59','#00b050','#38b6ff','#0b0b92','#631da2','#ff009d','#ffc0d5'];
+    const COLOR_NAMES = ['레드','오렌지','옐로우','그린','시안','네이비','퍼플','마젠타','핑크'];
+    const SECTION_KEYS = ['1', '2', '3'];
+    const CIRCLED = { '1': '①', '2': '②', '3': '③' };
+    const NO_CLASS = '__none__';
+    const LS_HUB = 'coloringCode_admin_hub';
+    const KEY_STORE = 'coloringCode_admin_key';
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function store(kind) { try { return window[kind]; } catch (e) { return null; } }
+    function sget(kind, k) { try { return store(kind).getItem(k) || ''; } catch (e) { return ''; } }
+    function sset(kind, k, v) { try { v ? store(kind).setItem(k, v) : store(kind).removeItem(k); } catch (e) {} }
+
+    function showToast(msg, success) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.style.backgroundColor = success ? '#16a34a' : '#dc2626';
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    /* ---------- 색 도우미 ---------- */
+    function luminance(hex) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+      if (!m) return 1;
+      const n = parseInt(m[1], 16);
+      return [n >> 16, (n >> 8) & 255, n & 255]
+        .map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })
+        .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+    }
+    // 배경색에 따라 더 잘 읽히는 글자색 (흰색/진한 남색)
+    function inkOn(hex) {
+      const L = luminance(hex);
+      const onWhite = 1.05 / (L + 0.05);
+      const onDark = (L + 0.05) / (luminance('#1f1f2e') + 0.05);
+      return onWhite >= onDark ? '#ffffff' : '#1f1f2e';
+    }
+    function colorName(it) {
+      if (it.colorName) return it.colorName;
+      const i = COLORS.indexOf(it.color);
+      return i >= 0 ? COLOR_NAMES[i] : '';
+    }
+
+    /* ---------- 상태 ---------- */
+    let rows = [];          // 서버에서 받은 줄 (사람·반·섹션별 1줄)
+    let isDemo = false;
+    let loading = false;
+    let autoTimer = null;
+
+    function hubUrl() { return CONFIG.HUB_URL || $('hub-url').value.trim(); }
+    function adminKey() { return $('admin-key').value; }
+
+    /* ---------- 불러오기 ---------- */
+    async function load(fromLogin) {
+      if (isDemo) { render(); return; }
+      if (loading) return;
+      const url = hubUrl();
+      const key = adminKey();
+      if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { loginError('Apps Script 웹 앱 URL 을 확인해 주세요 (https://script.google.com/… 로 시작)'); return; }
+      if (!key) { loginError('관리자 비밀번호를 적어 주세요'); return; }
+      loading = true;
+      $('refresh-btn').disabled = true;
+      $('login-btn').disabled = true;
+      try {
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key) + '&t=' + Date.now());
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '불러오지 못했어요');
+        rows = Array.isArray(data.rows) ? data.rows : [];
+        if (fromLogin) {
+          if (!CONFIG.HUB_URL) sset('localStorage', LS_HUB, url);
+          const remember = $('remember').checked;
+          sset('localStorage', KEY_STORE, remember ? key : '');
+          sset('sessionStorage', KEY_STORE, key);
+          showDash();
+        }
+        $('updated').textContent = '마지막 업데이트 ' + new Date().toLocaleTimeString('ko-KR');
+        render();
+      } catch (e) {
+        const msg = (e && e.message && !/fetch|JSON|Unexpected token/i.test(e.message)) ? e.message : '연결하지 못했어요. URL 과 배포 설정(액세스: 모든 사용자)을 확인해 주세요';
+        if ($('dash').classList.contains('hidden')) loginError(msg); else showToast(msg, false);
+      } finally {
+        loading = false;
+        $('refresh-btn').disabled = false;
+        $('login-btn').disabled = false;
+      }
+    }
+
+    function loginError(msg) {
+      const el = $('login-error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function showDash() {
+      $('login').classList.add('hidden');
+      $('dash').classList.remove('hidden');
+      $('login-error').classList.add('hidden');
+      $('demo-banner').classList.toggle('hidden', !isDemo);
+      updateLink();
+    }
+
+    function logout() {
+      sset('localStorage', KEY_STORE, '');
+      sset('sessionStorage', KEY_STORE, '');
+      $('admin-key').value = '';
+      $('auto').checked = false;
+      setAuto(false);
+      rows = [];
+      isDemo = false;
+      $('dash').classList.add('hidden');
+      $('login').classList.remove('hidden');
+    }
+
+    function setAuto(on) {
+      clearInterval(autoTimer);
+      autoTimer = on ? setInterval(() => { if (!document.hidden) load(false); }, CONFIG.AUTO_REFRESH_SEC * 1000) : null;
+    }
+
+    /* ---------- 사람별로 묶기 ---------- */
+    function buildPeople() {
+      const map = new Map();
+      rows.forEach(r => {
+        const id = String(r.userId || '');
+        if (!id) return;
+        const cls = String(r.classCode || '');
+        const key = id + '|' + cls;
+        const t = Date.parse(r.savedAt) || 0;
+        let p = map.get(key);
+        if (!p) { p = { userId: id, classCode: cls, name: '', nameTime: -1, last: 0, sections: {} }; map.set(key, p); }
+        if (t >= p.nameTime) { p.name = String(r.name || ''); p.nameTime = t; }
+        p.last = Math.max(p.last, t);
+        const sec = String(r.section || '');
+        const prev = p.sections[sec];
+        if (!prev || t >= prev.time) {
+          const items = (Array.isArray(r.items) ? r.items : []).filter(it => it && (String(it.word || '').trim() || it.color));
+          p.sections[sec] = { time: t, items };
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function filtered(people) {
+      const cls = $('f-class').value;
+      const q = $('f-name').value.trim().toLowerCase();
+      let list = people.filter(p =>
+        (cls === '' || (cls === NO_CLASS ? p.classCode === '' : p.classCode === cls)) &&
+        (!q || p.name.toLowerCase().includes(q)));
+      if ($('f-sort').value === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'ko') || b.last - a.last);
+      else list.sort((a, b) => b.last - a.last);
+      return list;
+    }
+
+    /* ---------- 그리기 ---------- */
+    function render() {
+      const people = buildPeople();
+      renderClassOptions(people);
+      const list = filtered(people);
+      renderStats(list);
+      renderDist(list);
+      renderPeople(list);
+    }
+
+    function renderClassOptions(people) {
+      const sel = $('f-class');
+      const cur = sel.value;
+      const counts = {};
+      people.forEach(p => { const k = p.classCode || NO_CLASS; counts[k] = (counts[k] || 0) + 1; });
+      const codes = Object.keys(counts).filter(k => k !== NO_CLASS).sort().reverse();
+      let html = `<option value="">전체 반 (${people.length}명)</option>`;
+      codes.forEach(c => { html += `<option value="${esc(c)}">반 ${esc(c)} (${counts[c]}명)</option>`; });
+      if (counts[NO_CLASS]) html += `<option value="${NO_CLASS}">반 코드 없음 (${counts[NO_CLASS]}명)</option>`;
+      sel.innerHTML = html;
+      sel.value = Array.from(sel.options).some(o => o.value === cur) ? cur : '';
+    }
+
+    function renderStats(list) {
+      const tile = (label, value, sub) => `
+        <div class="card rounded-2xl p-4">
+          <div class="text-xs text-gray-500">${esc(label)}</div>
+          <div class="text-2xl font-bold mt-1" style="color:#1e1b4b">${value}</div>
+          ${sub ? `<div class="text-xs text-gray-400 mt-0.5">${esc(sub)}</div>` : ''}
+        </div>`;
+      let html = tile('참여자', list.length + '명');
+      SECTION_KEYS.forEach(s => {
+        const n = list.filter(p => p.sections[s] && p.sections[s].items.length).length;
+        html += tile(`${CIRCLED[s]} 저장한 사람`, n + '명', CONFIG.SECTIONS[s].label);
+      });
+      $('stats').innerHTML = html;
+    }
+
+    function renderDist(list) {
+      $('dist').innerHTML = SECTION_KEYS.map(s => {
+        const counts = COLORS.map(() => 0);
+        let total = 0;
+        list.forEach(p => (p.sections[s] ? p.sections[s].items : []).forEach(it => {
+          const i = COLORS.indexOf(it.color);
+          if (i >= 0) { counts[i]++; total++; }
+        }));
+        const max = Math.max(1, ...counts);
+        const body = total === 0
+          ? '<p class="text-sm text-gray-400 py-6 text-center">아직 고른 색이 없어요</p>'
+          : '<div class="space-y-1.5">' + COLORS.map((c, i) => {
+              const pct = Math.round(counts[i] / total * 100);
+              const tip = `${COLOR_NAMES[i]} · ${counts[i]}개 (${pct}%)`;
+              return `<div class="flex items-center gap-2 text-xs" title="${esc(tip)}">
+                <span class="w-11 shrink-0 text-gray-600">${COLOR_NAMES[i]}</span>
+                <div class="flex-1 h-3">${counts[i] ? `<div class="bar-fill" style="width:${counts[i] / max * 100}%;background:${c}"></div>` : ''}</div>
+                <span class="w-14 shrink-0 text-right tabular-nums text-gray-700">${counts[i]}${counts[i] ? ` <span class="text-gray-400">${pct}%</span>` : ''}</span>
+              </div>`;
+            }).join('') + '</div>';
+        return `<div class="card rounded-2xl p-4">
+          <div class="flex items-baseline justify-between mb-3">
+            <h3 class="font-bold text-sm" style="color:#322d7e">${CIRCLED[s]} ${esc(CONFIG.SECTIONS[s].label)}</h3>
+            <span class="text-xs text-gray-400">단어 ${total}개</span>
+          </div>${body}</div>`;
+      }).join('');
+    }
+
+    function chip(it) {
+      const word = String(it.word || '').trim() || '(빈칸)';
+      const name = colorName(it);
+      if (COLORS.indexOf(it.color) < 0) return `<span class="chip" style="background:#f3f4f6;color:#374151" title="색 고르지 않음">${esc(word)}</span>`;
+      return `<span class="chip" style="background:${it.color};color:${inkOn(it.color)}" title="${esc(name)}">${esc(word)}</span>`;
+    }
+
+    function fmtTime(t) {
+      if (!t) return '';
+      return new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderPeople(list) {
+      $('people-count').textContent = list.length ? `${list.length}명` : '';
+      if (!list.length) {
+        $('people').innerHTML = `<div class="card rounded-2xl p-8 text-center text-sm text-gray-400 md:col-span-2">${rows.length ? '조건에 맞는 참여자가 없어요' : '아직 저장된 기록이 없어요. 참여자가 💾 저장을 누르면 여기에 나타나요.'}</div>`;
+        return;
+      }
+      $('people').innerHTML = list.map(p => {
+        const secs = SECTION_KEYS.map(s => {
+          const sec = p.sections[s];
+          const cfg = CONFIG.SECTIONS[s];
+          const content = sec && sec.items.length
+            ? `${cfg.start ? `<span class="text-sm text-gray-600">${esc(cfg.start)}</span>` : ''}
+               ${sec.items.map(chip).join('')}
+               ${cfg.end ? `<span class="text-sm text-gray-600">${esc(cfg.end)}</span>` : ''}`
+            : '<span class="text-sm text-gray-300">아직 저장하지 않음</span>';
+          return `<div class="flex gap-2 items-start">
+            <span class="text-sm font-bold shrink-0 mt-0.5" style="color:#322d7e" title="${esc(cfg.label)}">${CIRCLED[s]}</span>
+            <div class="flex flex-wrap items-center gap-1.5">${content}</div>
+          </div>`;
+        }).join('');
+        return `<article class="person card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="font-bold">${esc(p.name || '(이름 없음)')}</span>
+            ${p.classCode ? `<span class="text-xs bg-indigo-50 text-indigo-700 rounded-full px-2 py-0.5">반 ${esc(p.classCode)}</span>` : ''}
+            <span class="ml-auto text-xs text-gray-400">${esc(fmtTime(p.last))}</span>
+          </div>
+          <div class="space-y-2">${secs}</div>
+        </article>`;
+      }).join('');
+    }
+
+    /* ---------- CSV ---------- */
+    function csvCell(v) {
+      let s = String(v == null ? '' : v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+    function downloadCsv() {
+      const list = filtered(buildPeople());
+      const lines = [['반코드', '이름', '섹션', '순서', '단어', '색이름', '색코드', '저장시각']];
+      list.forEach(p => SECTION_KEYS.forEach(s => {
+        const sec = p.sections[s];
+        if (!sec) return;
+        sec.items.forEach((it, i) => lines.push([p.classCode, p.name, s, i + 1, String(it.word || '').trim(), colorName(it), it.color || '', fmtTime(sec.time)]));
+      }));
+      if (lines.length === 1) { showToast('내려받을 기록이 없어요', false); return; }
+      const csv = '﻿' + lines.map(r => r.map(csvCell).join(',')).join('\r\n');
+      const a = document.createElement('a');
+      const cls = $('f-class').value;
+      const d = new Date();
+      const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const tag = cls === '' ? 'all' : cls === NO_CLASS ? 'no-class' : (cls.replace(/[^A-Za-z0-9_-]/g, '') || 'class');
+      a.download = `coloring-code_${tag}_${ymd}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+
+    /* ---------- 참여 링크 ---------- */
+    function participantLink() {
+      const base = new URL('./', location.href).href;
+      const code = $('link-class').value.trim();
+      return code ? base + '?class=' + encodeURIComponent(code) : base;
+    }
+    function updateLink() {
+      const sel = $('f-class').value;
+      if (!$('link-class').value && sel && sel !== NO_CLASS) $('link-class').value = sel;
+      $('link-out').textContent = participantLink();
+    }
+    async function copyLink() {
+      const text = participantLink();
+      try { await navigator.clipboard.writeText(text); showToast('링크를 복사했어요', true); }
+      catch (e) {
+        const r = document.createRange(); r.selectNodeContents($('link-out'));
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        showToast('선택된 링크를 복사해 주세요 (Ctrl+C)', false);
+      }
+    }
+
+    /* ---------- 샘플 데이터 ---------- */
+    function demoRows() {
+      const now = Date.now();
+      const people = [
+        ['김하늘', '261204', [['따뜻한', 3], ['차분한', 4], ['밝은', 2], ['꼼꼼한', 5], ['다정한', 8]], [['자유로운', 1], ['단단한', 3], ['솔직한', 0]]],
+        ['이서준', '261204', [['열정적인', 0], ['유쾌한', 1], ['성실한', 4], ['용감한', 0], ['솔직한', 7]], [['여유로운', 3], ['섬세한', 8]]],
+        ['박민지', '261204', [['섬세한', 8], ['조용한', 5], ['배려하는', 3], ['상상력 많은', 6], ['', 2]], null],
+        ['최유나', '261211', [['씩씩한', 1], ['밝은', 2], ['호기심 많은', 4], ['다정한', 7], ['', -1]], [['믿음직한', 5]]]
+      ];
+      const out = [];
+      people.forEach(([name, cls, s1, s2], pi) => {
+        const id = 'demo_' + pi;
+        const mk = arr => arr.map(([w, ci]) => ({ word: w, color: ci >= 0 ? COLORS[ci] : '', colorName: ci >= 0 ? COLOR_NAMES[ci] : '' }));
+        out.push({ userId: id, classCode: cls, name, section: '1', savedAt: new Date(now - pi * 420000).toISOString(), items: mk(s1) });
+        if (s2) out.push({ userId: id, classCode: cls, name, section: '2', savedAt: new Date(now - pi * 300000).toISOString(), items: mk(s2) });
+      });
+      return out;
+    }
+
+    /* ---------- 시작 ---------- */
+    if (CONFIG.HUB_URL) $('hub-row').classList.add('hidden');
+    else $('hub-url').value = sget('localStorage', LS_HUB);
+
+    $('login-btn').addEventListener('click', () => { isDemo = false; load(true); });
+    $('admin-key').addEventListener('keydown', e => { if (e.key === 'Enter') { isDemo = false; load(true); } });
+    $('demo-btn').addEventListener('click', () => {
+      isDemo = true;
+      rows = demoRows();
+      showDash();
+      $('updated').textContent = '샘플 데이터';
+      render();
+    });
+    $('refresh-btn').addEventListener('click', () => load(false));
+    $('auto').addEventListener('change', e => setAuto(e.target.checked));
+    $('logout-btn').addEventListener('click', logout);
+    $('csv-btn').addEventListener('click', downloadCsv);
+    $('print-btn').addEventListener('click', () => window.print());
+    $('copy-btn').addEventListener('click', copyLink);
+    $('link-class').addEventListener('input', updateLink);
+    ['f-class', 'f-sort'].forEach(id => $(id).addEventListener('change', () => { render(); updateLink(); }));
+    $('f-name').addEventListener('input', render);
+
+    // 저장된 비밀번호가 있으면 바로 불러오기
+    const savedKey = sget('sessionStorage', KEY_STORE) || sget('localStorage', KEY_STORE);
+    if (savedKey) {
+      $('admin-key').value = savedKey;
+      $('remember').checked = !!sget('localStorage', KEY_STORE);
+      if (hubUrl()) load(true);
+    }
+  </script>
+</body>
+</html>
