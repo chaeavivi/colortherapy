@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Perfume 워크시트 | 채아힐링센터</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        .tap { transition: transform .08s ease, background-color .15s ease, border-color .15s ease; }
+        .tap:active { transform: scale(.97); }
+        /* 숫자 입력 화살표 최소화 */
+        input[type=number]::-webkit-outer-spin-button,
+        input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+        /* 인쇄용 */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff; padding: 0; }
+            .print-box { box-shadow: none !important; border: 1px solid #ccc; }
+            input, select { border: none !important; background: transparent !important; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-3 sm:p-4">
+
+    <div class="w-full max-w-4xl mx-auto">
+
+        <!-- 헤더 -->
+        <header class="text-center mb-4 pt-2">
+            <h1 class="text-2xl font-bold text-gray-800" style="font-family: 'Brush Script MT', cursive;">Color Perfume</h1>
+            <p class="text-sm text-gray-500 mt-0.5">노트 블랜딩 워크시트 · 이 기기에 자동 저장돼요</p>
+            <div class="no-print flex flex-wrap items-center justify-center gap-1.5 mt-2">
+                <a href="blending.html" class="text-xs text-purple-600 border border-purple-200 bg-purple-50 hover:bg-purple-100 px-3 py-1 rounded-full transition">🧪 10ml 계산기</a>
+                <a href="blending20.html" class="text-xs text-purple-600 border border-purple-200 bg-purple-50 hover:bg-purple-100 px-3 py-1 rounded-full transition">🧪 20ml</a>
+                <a href="blending30.html" class="text-xs text-purple-600 border border-purple-200 bg-purple-50 hover:bg-purple-100 px-3 py-1 rounded-full transition">🧪 30ml(실린더)</a>
+            </div>
+        </header>
+
+        <!-- 저장/관리 바 -->
+        <div class="no-print bg-white rounded-xl border border-gray-200 shadow-sm p-3 mb-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <span id="saveStatus" class="text-xs text-gray-400 mr-auto">자동 저장됨</span>
+                <input id="sheetName" type="text" placeholder="블렌딩 이름 (예: OO님 23호)"
+                    class="flex-1 min-w-[140px] text-sm px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-300">
+                <button id="saveBtn" class="tap bg-purple-500 hover:bg-purple-600 text-white text-sm font-medium px-4 py-2 rounded-lg">💾 저장</button>
+                <button id="newBtn" class="tap bg-white border border-gray-300 hover:bg-gray-100 text-gray-600 text-sm px-3 py-2 rounded-lg">＋ 새 시트</button>
+                <button id="printBtn" class="tap bg-white border border-gray-300 hover:bg-gray-100 text-gray-600 text-sm px-3 py-2 rounded-lg">🖨 인쇄</button>
+            </div>
+            <div id="slotList" class="mt-2 flex flex-wrap gap-1.5"></div>
+        </div>
+
+      <div class="print-box bg-white rounded-xl border border-gray-200 shadow-sm p-3 sm:p-4">
+
+        <!-- 1. 블랜딩 용량·비율 -->
+        <section class="mb-4">
+            <h2 class="text-sm font-bold text-gray-700 mb-2">① 블랜딩 용량 · 비율 선택</h2>
+            <div class="flex flex-wrap items-center gap-2 mb-2 no-print">
+                <span class="text-xs text-gray-500">용량</span>
+                <div id="bottleTabs" class="inline-flex rounded-lg border border-gray-300 overflow-hidden"></div>
+                <span id="bottleNote" class="text-[11px] text-gray-400"></span>
+            </div>
+            <div id="blendCards" class="grid grid-cols-3 gap-2"></div>
+        </section>
+
+        <!-- 2. 향료 표 -->
+        <section class="mb-4">
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-sm font-bold text-gray-700">② 향료 선택 &amp; 양</h2>
+                <button id="autoBtn" class="no-print tap bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">✨ 비율대로 자동 계산</button>
+            </div>
+            <div class="overflow-x-auto -mx-1 px-1">
+                <table class="w-full text-sm border-collapse min-w-[520px]">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-600 text-xs">
+                            <th class="border border-gray-200 px-2 py-1.5 font-medium">구분</th>
+                            <th class="border border-gray-200 px-2 py-1.5 font-medium">계열</th>
+                            <th class="border border-gray-200 px-2 py-1.5 font-medium text-left">향료</th>
+                            <th class="border border-gray-200 px-2 py-1.5 font-medium w-12">선택</th>
+                            <th class="border border-gray-200 px-2 py-1.5 font-medium">메모</th>
+                            <th id="amtHead" class="border border-gray-200 px-2 py-1.5 font-medium w-20">횟수</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                    <tfoot>
+                        <tr class="font-bold text-gray-800">
+                            <td class="border border-gray-200 px-2 py-2 text-right" colspan="5">합계</td>
+                            <td id="sumCell" class="border border-gray-200 px-2 py-2 text-center">0</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div id="sumNote" class="text-xs mt-1.5"></div>
+        </section>
+
+        <!-- 3. 노트 요약 -->
+        <section>
+            <h2 class="text-sm font-bold text-gray-700 mb-2">③ 노트별 블랜딩</h2>
+            <div id="noteSummary" class="space-y-1.5"></div>
+        </section>
+
+      </div>
+
+        <footer class="no-print text-center text-xs text-gray-300 mt-6 pb-6">채아힐링센터 컬러테라피</footer>
+    </div>
+
+    <div id="toast" class="no-print fixed left-1/2 -translate-x-1/2 bottom-6 bg-gray-800 text-white text-sm px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+    <script>
+    (function () {
+        // ─── 데이터 (워크시트 표 그대로) ───
+        const FRAGRANCES = [
+            { note: 'Middle', family: 'Floral',   name: '로즈' },
+            { note: 'Top',    family: 'Fruity',   name: '무화과' },
+            { note: 'Top',    family: 'Citrus',   name: '오렌지' },
+            { note: 'Middle', family: 'Floral',   name: '일랑일랑' },
+            { note: 'Top',    family: 'Citrus',   name: '레몬' },
+            { note: 'Middle', family: 'Floral',   name: '허니써클' },
+            { note: 'Top',    family: 'Citrus',   name: '베르가못' },
+            { note: 'Middle', family: 'Green',    name: '밤부' },
+            { note: 'Middle', family: 'Marine',   name: '오션' },
+            { note: 'Top',    family: 'Herbal',   name: '민트' },
+            { note: 'Base',   family: 'Animalic', name: '레더' },
+            { note: 'Middle', family: 'Fruity',   name: '블랙커런트' },
+            { note: 'Middle', family: 'Floral',   name: '바이올렛' },
+            { note: 'Middle', family: 'Floral',   name: '라일락' },
+            { note: 'Middle', family: 'Floral',   name: '히아신스' },
+            { note: 'Base',   family: 'Balsamic', name: '프랑킨센스' },
+            { note: 'Base',   family: 'Floral',   name: '헬리오트로핀' },
+            { note: 'Middle', family: 'Floral',   name: '피오니' },
+        ];
+
+        // 병 용량별 레시피 (앞서 만든 계산기와 동일)
+        const BOTTLES = {
+            '10': { unit:'회', mlPer:0.5, note:'스포이드 · 총 19회 ≈ 9.5ml (10ml 병, 0.5ml 여유)',
+                blends:{ balance:{Top:5,Middle:9,Base:5}, fresh:{Top:6,Middle:9,Base:4}, rich:{Top:4,Middle:9,Base:6} } },
+            '20': { unit:'회', mlPer:0.5, note:'스포이드 · 총 39회 ≈ 19.5ml (20ml 병, 0.5ml 여유)',
+                blends:{ balance:{Top:10,Middle:19,Base:10}, fresh:{Top:12,Middle:19,Base:8}, rich:{Top:8,Middle:19,Base:12} } },
+            '30': { unit:'ml', mlPer:1, note:'실린더 · 총 29ml (30ml 병, 1ml 여유)',
+                blends:{ balance:{Top:7,Middle:15,Base:7}, fresh:{Top:9,Middle:14,Base:6}, rich:{Top:6,Middle:14,Base:9} } },
+        };
+        const BLENDS = {
+            balance: { label:'밸런스', pct:[25,50,25] },
+            fresh:   { label:'프레시', pct:[30,50,20] },
+            rich:    { label:'리치',   pct:[20,50,30] },
+        };
+        const NOTE_ORDER = ['Top','Middle','Base'];
+        const NOTE_KO = { Top:'탑', Middle:'미들', Base:'베이스' };
+        const NOTE_STYLE = {
+            Top:    { dot:'bg-amber-400',  soft:'bg-amber-50',  head:'text-amber-700' },
+            Middle: { dot:'bg-rose-400',   soft:'bg-rose-50',   head:'text-rose-700' },
+            Base:   { dot:'bg-stone-500',  soft:'bg-stone-100', head:'text-stone-700' },
+        };
+
+        const LS_CUR = 'cp_ws_current_v1';
+        const LS_SLOTS = 'cp_ws_slots_v1';
+
+        // ─── 상태 ───
+        function emptyState() {
+            const rows = {};
+            FRAGRANCES.forEach(f => { rows[f.name] = { sel:false, memo:'', amt:0 }; });
+            return { bottle:'10', blend:'balance', rows };
+        }
+        let state = loadCurrent() || emptyState();
+
+        function loadCurrent() {
+            try { const s = JSON.parse(localStorage.getItem(LS_CUR)); if (s && s.rows) { // 누락 향료 보정
+                FRAGRANCES.forEach(f => { if (!s.rows[f.name]) s.rows[f.name] = { sel:false, memo:'', amt:0 }; });
+                if (!BOTTLES[s.bottle]) s.bottle = '10';
+                if (!BLENDS[s.blend]) s.blend = 'balance';
+                return s; } } catch (e) {}
+            return null;
+        }
+        function saveCurrent() {
+            try { localStorage.setItem(LS_CUR, JSON.stringify(state)); } catch (e) {}
+            const t = new Date();
+            const hh = String(t.getHours()).padStart(2,'0'), mm = String(t.getMinutes()).padStart(2,'0');
+            document.getElementById('saveStatus').textContent = `자동 저장됨 · ${hh}:${mm}`;
+        }
+
+        // ─── 계산 ───
+        const unit = () => BOTTLES[state.bottle].unit;
+        const targets = () => BOTTLES[state.bottle].blends[state.blend];
+        const selectedInNote = k => FRAGRANCES.filter(f => f.note===k && state.rows[f.name].sel);
+        function evenAlloc(total, n) {
+            if (n===0) return [];
+            const base = Math.floor(total/n), rem = total - base*n;
+            return Array.from({length:n}, (_,i)=> base + (i<rem?1:0));
+        }
+        function autoFill() {
+            NOTE_ORDER.forEach(k => {
+                const sel = selectedInNote(k);
+                const alloc = evenAlloc(targets()[k], sel.length);
+                FRAGRANCES.filter(f=>f.note===k).forEach(f=>{ state.rows[f.name].amt = 0; });
+                sel.forEach((f,i)=>{ state.rows[f.name].amt = alloc[i]; });
+            });
+        }
+        const sumAmt = () => FRAGRANCES.reduce((s,f)=> s + (Number(state.rows[f.name].amt)||0), 0);
+
+        // ─── 렌더 ───
+        function renderBottleTabs() {
+            document.getElementById('bottleTabs').innerHTML = Object.keys(BOTTLES).map(b=>{
+                const on = b===state.bottle;
+                return `<button data-bottle="${b}" class="px-3 py-1.5 text-sm ${on?'bg-purple-500 text-white':'bg-white text-gray-600 hover:bg-gray-50'}">${b}ml</button>`;
+            }).join('');
+            document.getElementById('bottleNote').textContent = BOTTLES[state.bottle].note;
+            document.getElementById('amtHead').textContent = unit()==='ml' ? '용량(ml)' : '횟수(회)';
+        }
+        function renderBlendCards() {
+            const t = targets();
+            document.getElementById('blendCards').innerHTML = Object.entries(BLENDS).map(([key,b])=>{
+                const on = key===state.blend;
+                const d = BOTTLES[state.bottle].blends[key];
+                return `<button data-blend="${key}" class="blend-card tap text-left rounded-xl border-2 px-3 py-2.5 ${on?'border-purple-500 bg-purple-50':'border-gray-200 bg-white hover:border-purple-200'}">
+                    <div class="font-bold ${on?'text-purple-700':'text-gray-800'}">${b.label}</div>
+                    <div class="text-[11px] text-gray-400">${b.pct.join(' · ')}%</div>
+                    <div class="text-[11px] text-gray-500 mt-0.5">탑 <b class="text-gray-700">${d.Top}</b>·미들 <b class="text-gray-700">${d.Middle}</b>·베이스 <b class="text-gray-700">${d.Base}</b></div>
+                </button>`;
+            }).join('');
+        }
+        function renderRows() {
+            const u = unit();
+            document.getElementById('rows').innerHTML = FRAGRANCES.map(f=>{
+                const r = state.rows[f.name], st = NOTE_STYLE[f.note];
+                return `<tr class="${r.sel ? st.soft : ''}">
+                    <td class="border border-gray-200 px-2 py-1 text-center text-xs ${st.head} font-semibold">${NOTE_KO[f.note]}</td>
+                    <td class="border border-gray-200 px-2 py-1 text-center text-[11px] text-gray-500">${f.family}</td>
+                    <td class="border border-gray-200 px-2 py-1 font-medium text-gray-800">${f.name}</td>
+                    <td class="border border-gray-200 px-1 py-1 text-center">
+                        <input type="checkbox" data-name="${f.name}" class="sel w-5 h-5 accent-purple-500 align-middle" ${r.sel?'checked':''}>
+                    </td>
+                    <td class="border border-gray-200 px-1 py-1">
+                        <input type="text" data-name="${f.name}" class="memo w-full min-w-[80px] text-sm px-2 py-1 rounded border border-transparent hover:border-gray-200 focus:border-purple-300 focus:outline-none" value="${(r.memo||'').replace(/"/g,'&quot;')}" placeholder="–">
+                    </td>
+                    <td class="border border-gray-200 px-1 py-1">
+                        <div class="flex items-center justify-center gap-1">
+                            <input type="number" inputmode="numeric" min="0" data-name="${f.name}" class="amt w-14 text-center text-sm font-bold px-1 py-1 rounded border border-gray-200 focus:border-purple-300 focus:outline-none" value="${r.amt||0}">
+                            <span class="text-[10px] text-gray-400">${u}</span>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+        function renderDerived() {
+            const u = unit(), s = sumAmt();
+            const totalTarget = targets().Top + targets().Middle + targets().Base;
+            const ml = u==='ml' ? s : s * BOTTLES[state.bottle].mlPer;
+            document.getElementById('sumCell').innerHTML = `${s}<span class="text-[10px] font-normal text-gray-400">${u}</span>`;
+            const diff = s - totalTarget;
+            const chip = diff===0
+                ? `<span class="text-emerald-600 font-semibold">✓ 목표 ${totalTarget}${u}와 딱 맞음</span>`
+                : diff<0 ? `<span class="text-amber-600 font-semibold">${-diff}${u} 부족</span> <span class="text-gray-400">(목표 ${totalTarget}${u})</span>`
+                         : `<span class="text-red-500 font-semibold">${diff}${u} 초과</span> <span class="text-gray-400">(목표 ${totalTarget}${u})</span>`;
+            document.getElementById('sumNote').innerHTML = `${chip} · 예상 용량 <b>≈ ${Math.round(ml*100)/100}ml</b>`;
+
+            // 노트 요약
+            document.getElementById('noteSummary').innerHTML = NOTE_ORDER.map(k=>{
+                const st = NOTE_STYLE[k];
+                const sel = selectedInNote(k).map(f=>`${f.name} <b>${state.rows[f.name].amt||0}${u}</b>`);
+                const tgt = targets()[k];
+                return `<div class="flex items-start gap-2 rounded-lg ${st.soft} px-3 py-2">
+                    <span class="w-2 h-2 rounded-full ${st.dot} mt-1.5 shrink-0"></span>
+                    <span class="font-bold ${st.head} w-14 shrink-0">${NOTE_KO[k]} <span class="text-[11px] font-normal text-gray-400">${tgt}${u}</span></span>
+                    <span class="text-sm text-gray-700">${sel.length? sel.join(', ') : '<span class="text-gray-300">선택 안 함</span>'}</span>
+                </div>`;
+            }).join('');
+        }
+        function renderAll() { renderBottleTabs(); renderBlendCards(); renderRows(); renderDerived(); renderSlots(); }
+
+        // ─── 저장 슬롯 ───
+        function getSlots(){ try { return JSON.parse(localStorage.getItem(LS_SLOTS)) || []; } catch(e){ return []; } }
+        function setSlots(a){ try { localStorage.setItem(LS_SLOTS, JSON.stringify(a)); } catch(e){} }
+        function renderSlots() {
+            const slots = getSlots();
+            const el = document.getElementById('slotList');
+            if (!slots.length) { el.innerHTML = '<span class="text-xs text-gray-300">저장된 시트 없음</span>'; return; }
+            el.innerHTML = slots.map(s=>`
+                <span class="inline-flex items-center gap-1 bg-gray-50 border border-gray-200 rounded-full pl-3 pr-1 py-1 text-xs">
+                    <button data-load="${s.id}" class="font-medium text-gray-700 hover:text-purple-600">${s.name}</button>
+                    <button data-del="${s.id}" class="w-5 h-5 rounded-full text-gray-400 hover:bg-red-100 hover:text-red-500">✕</button>
+                </span>`).join('');
+        }
+
+        // ─── 이벤트 ───
+        document.getElementById('bottleTabs').addEventListener('click', e=>{
+            const b = e.target.closest('[data-bottle]'); if(!b) return;
+            state.bottle = b.dataset.bottle; autoFill(); saveCurrent(); renderAll();
+        });
+        document.getElementById('blendCards').addEventListener('click', e=>{
+            const b = e.target.closest('[data-blend]'); if(!b) return;
+            state.blend = b.dataset.blend; autoFill(); saveCurrent(); renderAll();
+        });
+        const rowsEl = document.getElementById('rows');
+        rowsEl.addEventListener('change', e=>{
+            const c = e.target.closest('.sel'); if(c){ state.rows[c.dataset.name].sel = c.checked; if(!c.checked) state.rows[c.dataset.name].amt = 0; saveCurrent(); renderRows(); renderDerived(); }
+        });
+        rowsEl.addEventListener('input', e=>{
+            const m = e.target.closest('.memo'); if(m){ state.rows[m.dataset.name].memo = m.value; saveCurrent(); return; }
+            const a = e.target.closest('.amt'); if(a){ state.rows[a.dataset.name].amt = Math.max(0, parseInt(a.value||'0',10)||0); saveCurrent(); renderDerived(); }
+        });
+        document.getElementById('autoBtn').addEventListener('click', ()=>{ autoFill(); saveCurrent(); renderRows(); renderDerived(); showToast('비율대로 자동 계산했어요'); });
+
+        document.getElementById('saveBtn').addEventListener('click', ()=>{
+            const nameEl = document.getElementById('sheetName');
+            const name = (nameEl.value || '').trim() || ('블렌딩 ' + new Date().toLocaleDateString('ko-KR'));
+            const slots = getSlots();
+            slots.unshift({ id:'s'+Date.now(), name, state: JSON.parse(JSON.stringify(state)) });
+            setSlots(slots.slice(0, 50)); nameEl.value=''; renderSlots(); showToast(`"${name}" 저장됨`);
+        });
+        document.getElementById('newBtn').addEventListener('click', ()=>{
+            if(!confirm('현재 내용을 지우고 새 시트를 시작할까요? (저장된 시트는 유지돼요)')) return;
+            state = emptyState(); saveCurrent(); renderAll(); showToast('새 시트를 시작했어요');
+        });
+        document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+        document.getElementById('slotList').addEventListener('click', e=>{
+            const l = e.target.closest('[data-load]');
+            if(l){ const s = getSlots().find(x=>x.id===l.dataset.load); if(s){ state = JSON.parse(JSON.stringify(s.state));
+                FRAGRANCES.forEach(f=>{ if(!state.rows[f.name]) state.rows[f.name]={sel:false,memo:'',amt:0}; });
+                saveCurrent(); renderAll(); showToast(`"${s.name}" 불러옴`); } return; }
+            const d = e.target.closest('[data-del]');
+            if(d){ if(!confirm('이 저장 시트를 삭제할까요?')) return; setSlots(getSlots().filter(x=>x.id!==d.dataset.del)); renderSlots(); }
+        });
+
+        let toastTimer;
+        function showToast(msg){
+            const t = document.getElementById('toast'); t.textContent = msg;
+            t.classList.remove('opacity-0'); t.classList.add('opacity-100');
+            clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.classList.add('opacity-0'); t.classList.remove('opacity-100'); }, 1500);
+        }
+
+        renderAll();
+    })();
+    </script>
+</body>
+</html>
