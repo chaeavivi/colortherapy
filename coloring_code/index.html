@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>컬러링 코드</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans KR', 'DM Sans', sans-serif; }
+    .color-dot { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid #e5e7eb; transition: transform 0.15s, box-shadow 0.15s; flex-shrink: 0; }
+    .color-dot:hover { transform: scale(1.15); }
+    .color-dot.selected { box-shadow: 0 0 0 3px rgba(0,0,0,0.3); transform: scale(1.2); }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 20px; border-radius: 8px; color: #fff; font-size: 14px; z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none; text-align: center; }
+    .toast.show { opacity: 1; }
+    body { background: linear-gradient(135deg, #fdf6f0 0%, #f6f3f8 50%, #f0f0fa 100%); background-attachment: fixed; color: #1f1f2e; }
+    .canva-section { background: #fff; box-shadow: 0 2px 10px rgba(49,45,126,0.05); }
+    .canva-button { background: #322d7e; color: #fff; }
+    .canva-button:hover { background: #26225f; }
+    h1[data-template-id] { font-size: 1.9rem; color: #1e1b4b; }
+    h2[data-template-id] { font-size: 1.3rem; color: #322d7e; }
+    [data-template-id^="sentence-"] { font-weight: 400; }
+    [data-template-id^="capture-guide-"] { color: #6b7280; font-size: 0.8rem; }
+    [data-template-id$="-copyright"] { color: #9ca3af; }
+    .word-input { width: 140px; }
+  </style>
+</head>
+<body class="min-h-screen p-6 md:p-10">
+  <div id="toast" class="toast"></div>
+  <p data-template-id="header-copyright" class="canva-text text-xs text-gray-500 text-center mb-4"></p>
+  <main class="max-w-2xl mx-auto space-y-10">
+    <header class="space-y-5">
+      <h1 data-template-id="main-title" class="canva-text text-center font-bold"></h1>
+      <div class="canva-section rounded-2xl p-4 flex items-center gap-3">
+        <label for="user-name" class="text-sm font-medium shrink-0">이름</label>
+        <input id="user-name" type="text" maxlength="30" placeholder="이름(닉네임)을 적어 주세요"
+          class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+      </div>
+    </header>
+
+    <section data-template-id="section-1" class="canva-section rounded-2xl p-6 space-y-5">
+      <h2 data-template-id="section-1-title" class="canva-text font-bold"></h2>
+      <div class="space-y-3">
+        <p data-template-id="sentence-start-1" class="canva-text font-medium"></p>
+        <div class="grid gap-3" id="words-1"></div>
+        <p data-template-id="sentence-end-1" class="canva-text font-medium"></p>
+      </div>
+      <div class="flex flex-col gap-3">
+        <button type="button" data-template-id="save-btn-1" class="canva-button w-full px-4 py-3 rounded-lg text-sm font-bold" onclick="saveSection('1')"></button>
+        <p data-template-id="capture-guide-1" class="canva-text text-sm text-center"></p>
+      </div>
+      <div class="text-right text-xs text-gray-400 mt-4 pt-4 border-t border-gray-200">
+        <p data-template-id="section-1-copyright" class="canva-text"></p>
+      </div>
+    </section>
+
+    <section data-template-id="section-2" class="canva-section rounded-2xl p-6 space-y-5">
+      <h2 data-template-id="section-2-title" class="canva-text font-bold"></h2>
+      <div class="space-y-3">
+        <p data-template-id="sentence-start-2" class="canva-text font-medium"></p>
+        <div class="grid gap-3" id="words-2"></div>
+        <p data-template-id="sentence-end-2" class="canva-text font-medium"></p>
+      </div>
+      <div class="flex flex-col gap-3">
+        <button type="button" data-template-id="save-btn-2" class="canva-button w-full px-4 py-3 rounded-lg text-sm font-bold" onclick="saveSection('2')"></button>
+        <p data-template-id="capture-guide-2" class="canva-text text-sm text-center"></p>
+      </div>
+      <div class="text-right text-xs text-gray-400 mt-4 pt-4 border-t border-gray-200">
+        <p data-template-id="section-2-copyright" class="canva-text"></p>
+      </div>
+    </section>
+
+    <section data-template-id="section-3" class="canva-section rounded-2xl p-6 space-y-5">
+      <h2 data-template-id="section-3-title" class="canva-text font-bold"></h2>
+      <p data-template-id="section-3-desc" class="canva-text text-sm"></p>
+      <div class="space-y-3">
+        <p data-template-id="sentence-start-3" class="canva-text font-medium"></p>
+        <div class="grid gap-3" id="words-3"></div>
+        <p data-template-id="sentence-end-3" class="canva-text font-medium"></p>
+      </div>
+      <div class="flex flex-col gap-3">
+        <div class="flex gap-2">
+          <button type="button" id="add-row-btn" data-template-id="add-row-button" class="canva-button px-4 py-2 rounded-lg text-sm font-medium"></button>
+          <button type="button" data-template-id="save-btn-3" class="canva-button flex-1 px-4 py-3 rounded-lg text-sm font-bold" onclick="saveSection('3')"></button>
+        </div>
+        <p data-template-id="capture-guide-3" class="canva-text text-sm text-center"></p>
+      </div>
+      <div class="text-right text-xs text-gray-400 mt-4 pt-4 border-t border-gray-200">
+        <p data-template-id="section-3-copyright" class="canva-text"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-gray-500 mt-12 pt-8 border-t border-gray-200">
+    <p data-template-id="footer-copyright" class="canva-text mb-2"></p>
+    <p data-template-id="footer-contact" class="canva-text"></p>
+  </footer>
+
+  <script>
+    /* =========================================================
+       설정 — 여기만 고치면 됩니다
+       ========================================================= */
+    const CONFIG = {
+      // Apps Script 웹 앱 URL (https://script.google.com/macros/s/.../exec)
+      // 비워 두면 브라우저 저장만 됩니다.
+      HUB_URL: '',
+
+      // 화면 문구 (원본 Canva 페이지에서 보이던 문구로 바꿔 주세요)
+      TEXT: {
+        'header-copyright': '© 2026 CHAEA HEALING CENTER®. All rights reserved.',
+        'main-title': '컬러링 코드',
+        'section-1-title': '첫 번째 | 나의 현재 성격 단어를 기록해 주세요 (5개)',
+        'sentence-start-1': '나는',
+        'sentence-end-1': '사람이다.',
+        'save-btn-1': '💾 저장',
+        'capture-guide-1': '💡 화면 캡쳐로 저장해 주세요',
+        'section-1-copyright': '© 2026 CHAEA HEALING CENTER®. All rights reserved.',
+        'section-2-title': '2. 두 번째 활동',
+        'sentence-start-2': '',
+        'sentence-end-2': '',
+        'save-btn-2': '💾 저장',
+        'capture-guide-2': '💡 화면 캡쳐로 저장해 주세요',
+        'section-2-copyright': '© 2026 CHAEA HEALING CENTER®. All rights reserved.',
+        'section-3-title': '3. 세 번째 활동',
+        'section-3-desc': '',
+        'sentence-start-3': '',
+        'sentence-end-3': '',
+        'add-row-button': '+ 단어 추가',
+        'save-btn-3': '💾 저장',
+        'capture-guide-3': '💡 화면 캡쳐로 저장해 주세요',
+        'section-3-copyright': '© 2026 CHAEA HEALING CENTER®. All rights reserved.',
+        'footer-copyright': '© 2026 CHAEA HEALING CENTER®. All rights reserved.',
+        'footer-contact': 'chaeahealingcenter@gmail.com'
+      }
+    };
+
+    const COLORS = ['#fd0100','#ff9900','#ffde59','#00b050','#38b6ff','#0b0b92','#631da2','#ff009d','#ffc0d5'];
+    const COLOR_NAMES = ['레드','오렌지','옐로우','그린','시안','네이비','퍼플','마젠타','핑크'];
+    const STORAGE_KEY = 'coloringCode_state_v1';
+    const PENDING_KEY = 'coloringCode_pending_v1';
+    const CLASS_CODE = (new URLSearchParams(location.search).get('class') || '').slice(0, 40); // 예: ?class=261204
+
+    /* ---------- 브라우저 저장소 (실패해도 앱은 동작) ---------- */
+    function lsGet(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+    }
+    function lsSet(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+
+    function getUserId() {
+      let id = null;
+      try { id = localStorage.getItem('coloringCode_userId'); } catch (e) {}
+      if (!id) {
+        id = 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2, 11);
+        try { localStorage.setItem('coloringCode_userId', id); } catch (e) {}
+      }
+      return id;
+    }
+    const currentUserId = getUserId();
+
+    /* ---------- 문구 채우기 ---------- */
+    document.querySelectorAll('[data-template-id]').forEach(el => {
+      const t = CONFIG.TEXT[el.dataset.templateId];
+      if (typeof t === 'string') {
+        el.textContent = t;
+        if (t === '' && el.tagName === 'P') el.style.display = 'none';
+      }
+    });
+
+    function showToast(msg, success) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.backgroundColor = success ? '#16a34a' : '#dc2626';
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    /* ---------- 입력 행 ---------- */
+    function createColorDots(selectedColor) {
+      const div = document.createElement('div');
+      div.className = 'flex flex-wrap gap-1.5';
+      COLORS.forEach((c, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'color-dot' + (c === selectedColor ? ' selected' : '');
+        dot.style.backgroundColor = c;
+        dot.title = COLOR_NAMES[i];
+        dot.dataset.color = c;
+        dot.addEventListener('click', () => {
+          div.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
+          dot.classList.add('selected');
+          saveLocal();
+        });
+        div.appendChild(dot);
+      });
+      return div;
+    }
+
+    function createWordRow(container, index, removable, data) {
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.maxLength = 30;
+      input.placeholder = `${index}번째 단어`;
+      input.className = 'word-input border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400';
+      if (data && data.word) input.value = data.word;
+      input.addEventListener('input', saveLocal);
+      row.appendChild(input);
+      row.appendChild(createColorDots(data && data.color));
+      if (removable) {
+        const xBtn = document.createElement('button');
+        xBtn.type = 'button';
+        xBtn.textContent = '✕';
+        xBtn.className = 'text-gray-400 hover:text-red-500 font-bold text-lg ml-1';
+        xBtn.addEventListener('click', () => { row.remove(); reindex(container); saveLocal(); });
+        row.appendChild(xBtn);
+      }
+      container.appendChild(row);
+    }
+
+    function reindex(container) {
+      container.querySelectorAll('input[type="text"]').forEach((inp, i) => {
+        inp.placeholder = `${i + 1}번째 단어`;
+      });
+    }
+
+    function collectSection(num) {
+      const rows = document.getElementById('words-' + num).children;
+      return Array.from(rows).map(row => {
+        const input = row.querySelector('input');
+        const sel = row.querySelector('.color-dot.selected');
+        const color = sel ? sel.dataset.color : '';
+        const idx = COLORS.indexOf(color);
+        return { word: input ? input.value.trim() : '', color, colorName: idx >= 0 ? COLOR_NAMES[idx] : '' };
+      });
+    }
+
+    /* ---------- 이 브라우저에 자동 저장 ---------- */
+    function saveLocal() {
+      lsSet(STORAGE_KEY, {
+        name: document.getElementById('user-name').value.trim(),
+        sections: { '1': collectSection('1'), '2': collectSection('2'), '3': collectSection('3') },
+        updatedAt: new Date().toISOString()
+      });
+    }
+
+    function initSection(num, minCount, removable, saved) {
+      const c = document.getElementById('words-' + num);
+      const count = Math.max(minCount, removable && saved ? saved.length : 0);
+      for (let i = 0; i < count; i++) createWordRow(c, i + 1, removable, saved && saved[i]);
+    }
+
+    const state = lsGet(STORAGE_KEY, null);
+    const savedSections = (state && state.sections) || {};
+    document.getElementById('user-name').value = (state && state.name) || '';
+    document.getElementById('user-name').addEventListener('input', saveLocal);
+
+    initSection('1', 5, false, savedSections['1']);
+    initSection('2', 5, false, savedSections['2']);
+    initSection('3', 3, true, savedSections['3']);
+
+    document.getElementById('add-row-btn').addEventListener('click', () => {
+      const c = document.getElementById('words-3');
+      if (c.children.length >= 20) { showToast('단어는 20개까지 추가할 수 있어요', false); return; }
+      createWordRow(c, c.children.length + 1, true);
+      saveLocal();
+    });
+
+    /* ---------- 관리자 허브(구글 시트)로 전송 ---------- */
+    async function sendToHub(payload) {
+      if (!CONFIG.HUB_URL) return false;
+      // text/plain + no-cors: Apps Script로 사전요청 없이 보내는 방식
+      await fetch(CONFIG.HUB_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return true;
+    }
+
+    function setPending(section, payload) {
+      const p = lsGet(PENDING_KEY, {});
+      if (payload) p[section] = payload; else delete p[section];
+      lsSet(PENDING_KEY, p);
+    }
+
+    async function saveSection(num) {
+      const nameEl = document.getElementById('user-name');
+      if (!nameEl.value.trim()) {
+        showToast('맨 위에 이름을 먼저 적어 주세요', false);
+        nameEl.focus();
+        return;
+      }
+      const btn = document.querySelector(`[data-template-id="save-btn-${num}"]`);
+      btn.disabled = true;
+      btn.style.opacity = '0.5';
+
+      saveLocal();
+      const payload = {
+        userId: currentUserId,
+        name: nameEl.value.trim(),
+        classCode: CLASS_CODE,
+        section: String(num),
+        items: collectSection(num),
+        savedAt: new Date().toISOString()
+      };
+
+      if (!CONFIG.HUB_URL) {
+        showToast('이 브라우저에 저장했어요', true);
+      } else {
+        try {
+          await sendToHub(payload);
+          setPending(num, null);
+          showToast('저장 완료!', true);
+        } catch (e) {
+          setPending(num, payload);
+          showToast('이 브라우저에는 저장됨 · 인터넷 연결 후 다시 눌러 주세요', false);
+        }
+      }
+      btn.disabled = false;
+      btn.style.opacity = '1';
+    }
+
+    // 지난번에 전송 못 한 것이 있으면 다시 보내기
+    (async () => {
+      const pending = lsGet(PENDING_KEY, {});
+      for (const sec of Object.keys(pending)) {
+        try { await sendToHub(pending[sec]); setPending(sec, null); } catch (e) {}
+      }
+    })();
+  </script>
+</body>
+</html>
