@@ -57,9 +57,9 @@
 
     <script src="fragrance-data.js"></script>
     <script>
-        // 코드 → 이름 조회용 맵
-        const codeToName = {};
-        window.FRAGRANCES.forEach(f => { codeToName[f.code.toUpperCase()] = f.name; });
+        // 코드 → 향료 조회용 맵
+        const codeToItem = {};
+        window.FRAGRANCES.forEach(f => { codeToItem[f.code.toUpperCase()] = f; });
 
         const inputEl = document.getElementById('input');
         const summaryEl = document.getElementById('summary');
@@ -90,18 +90,18 @@
             const seen = {};
 
             const rows = codes.map((code, idx) => {
-                const name = codeToName[code];
+                const item = codeToItem[code];
                 const isDup = seen[code];              // 이미 나온 코드인지 (중복 표시용)
                 seen[code] = (seen[code] || 0) + 1;
 
-                if (name) {
+                if (item) {
                     validCount++;
                     return `
                         <div class="flex items-center gap-3 bg-white rounded-xl border border-gray-200 px-4 py-3 shadow-sm">
                             <span class="shrink-0 w-6 text-center text-gray-400 text-sm">${idx + 1}</span>
                             <span class="shrink-0 font-mono font-semibold text-purple-600 tracking-wide">${code}</span>
                             <span class="text-gray-300">→</span>
-                            <span class="font-medium text-gray-800 truncate">${name}</span>
+                            <span class="font-medium text-gray-800 truncate">${item.name}${item.en ? ` <span class="text-xs text-gray-400 font-normal">${item.en}</span>` : ''}</span>
                             ${isDup ? '<span class="ml-auto shrink-0 text-xs text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">중복</span>' : '<span class="ml-auto shrink-0 text-green-500">✓</span>'}
                         </div>`;
                 } else {
