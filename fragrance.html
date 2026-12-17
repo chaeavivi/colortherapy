@@ -84,11 +84,26 @@
             return text.slice(0, i) + '<mark>' + text.slice(i, i + query.length) + '</mark>' + text.slice(i + query.length);
         }
 
+        // 노트 뱃지 (탑/미들/베이스)
+        const NOTE = {
+            top:    { label: '탑',    cls: 'bg-sky-100 text-sky-700' },
+            middle: { label: '미들',  cls: 'bg-pink-100 text-pink-700' },
+            base:   { label: '베이스', cls: 'bg-amber-100 text-amber-700' },
+        };
+        function noteBadge(n) {
+            const x = NOTE[n];
+            return x ? `<span class="shrink-0 text-xs ${x.cls} px-2 py-0.5 rounded-full font-sans">${x.label}</span>` : '';
+        }
+
         // 목록 그리기
         function render(query = '') {
             const q = query.trim();
+            const ql = q.toLowerCase();
             const items = q
-                ? fragrances.filter(f => f.name.includes(q) || f.code.toLowerCase().includes(q.toLowerCase()))
+                ? fragrances.filter(f =>
+                    f.name.includes(q) ||
+                    f.code.toLowerCase().includes(ql) ||
+                    (f.en && f.en.toLowerCase().includes(ql)))
                 : fragrances;
 
             countEl.textContent = q ? `${items.length}개 결과` : `전체 ${fragrances.length}개`;
@@ -103,8 +118,8 @@
             listEl.innerHTML = items.map(f => `
                 <div class="flex items-center justify-between bg-white rounded-xl border border-gray-200 px-4 py-3 shadow-sm">
                     <div class="min-w-0">
-                        <div class="font-medium text-gray-800 truncate">${highlight(f.name, q)}</div>
-                        <div class="text-sm text-purple-600 font-mono tracking-wide mt-0.5">${highlight(f.code, q)}</div>
+                        <div class="font-medium text-gray-800 truncate">${highlight(f.name, q)}${f.en ? ` <span class="text-xs text-gray-400 font-normal">${highlight(f.en, q)}</span>` : ''}</div>
+                        <div class="text-sm text-purple-600 font-mono tracking-wide mt-0.5 flex items-center gap-1.5">${highlight(f.code, q)}${noteBadge(f.note)}</div>
                     </div>
                     <button
                         data-code="${f.code}"
